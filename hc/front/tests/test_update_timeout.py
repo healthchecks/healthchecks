@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import timedelta as td
 
+import time_machine
 from django.utils.timezone import now
 
 from hc.api.models import Check
@@ -209,6 +210,25 @@ class UpdateTimeoutTestCase(BaseTestCase):
         # Check should still have its original data:
         self.check.refresh_from_db()
         self.assertEqual(self.check.kind, "simple")
+
+    @time_machine.travel("2020-01-02 00:00+00:00", tick=False)
+    def test_it_handles_oncalendar_expression_that_will_never_trigger(self) -> None:
+        self.client.login(username="alice@example.org", password="password")
+
+        payload = {
+            "kind": "oncalendar",
+            "schedule": "2020-01-01",
+            "tz": "UTC",
+            "grace": 60,
+        }
+
+        r = self.client.post(self.url, data=payload)
+        self.assertRedirects(r, self.redirect_url)
+
+        self.check.refresh_from_db()
+        self.assertEqual(self.check.kind, "oncalendar")
+        self.assertEqual(self.check.schedule, "2020-01-01")
+        self.assertIsNone(self.check.alert_after)
 
     def test_team_access_works(self) -> None:
         payload = {"kind": "simple", "timeout": 7200, "grace": 60}

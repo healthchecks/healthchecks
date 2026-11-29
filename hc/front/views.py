@@ -639,29 +639,27 @@ def update_timeout(request: AuthenticatedHttpRequest, code: UUID) -> HttpRespons
 
     check.alert_after = check.going_down_after()
     check_saved = False
-    if check.status == "up":
-        assert check.alert_after
-        if check.alert_after < now():
-            # Checks can flip from "up" to "down" state as a result of changing check's
-            # schedule.  We don't want to send notifications when changing schedule
-            # interactively in the web UI. So we update the `alert_after` and `status`
-            # fields, and create a Flip object here the same way as `sendalerts` would
-            # do, but without sending an actual alert.
-            #
-            # We need to create the Flip object because otherwise the calculation
-            # in Check.downtimes() will come out wrong (when this check later comes up,
-            # we will have no record of when it went down).
-            check.create_flip("down", mark_as_processed=True)
+    if check.status == "up" and check.alert_after and check.alert_after < now():
+        # Checks can flip from "up" to "down" state as a result of changing check's
+        # schedule.  We don't want to send notifications when changing schedule
+        # interactively in the web UI. So we update the `alert_after` and `status`
+        # fields, and create a Flip object here the same way as `sendalerts` would
+        # do, but without sending an actual alert.
+        #
+        # We need to create the Flip object because otherwise the calculation
+        # in Check.downtimes() will come out wrong (when this check later comes up,
+        # we will have no record of when it went down).
+        check.create_flip("down", mark_as_processed=True)
 
-            check.alert_after = None
-            check.status = "down"
+        check.alert_after = None
+        check.status = "down"
 
-            # Kick off nags. This would normally happen in the sendalerts management
-            # command while processing a flip, but we have already marked the flip
-            # as processed
-            check.save(update_fields=fields + ("status",))
-            check_saved = True
-            check.project.update_next_nag_dates()
+        # Kick off nags. This would normally happen in the sendalerts management
+        # command while processing a flip, but we have already marked the flip
+        # as processed
+        check.save(update_fields=fields + ("status",))
+        check_saved = True
+        check.project.update_next_nag_dates()
 
     if not check_saved:
         check.save(update_fields=fields)
