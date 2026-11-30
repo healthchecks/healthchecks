@@ -21,7 +21,7 @@ class CommandTestCase(BaseTestCase):
     def test_it_works(self, post: Mock) -> None:
         post.return_value.status_code = 200
         msg = Command().handle()
-        self.assertStartsWith(msg, "Done, ")
+        self.assertTrue(msg.startswith("Done, "))
 
         args, kwargs = post.call_args
         self.assertEqual(args[0], "https://api.telegram.org/botfake-token/setWebhook")
