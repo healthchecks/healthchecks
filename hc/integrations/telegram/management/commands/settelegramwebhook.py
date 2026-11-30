@@ -23,6 +23,9 @@ class Command(BaseCommand):
             "allowed_updates": ["message", "channel_post"],
         }
 
+        if settings.TELEGRAM_WEBHOOK_TOKEN:
+            form["secret_token"] = settings.TELEGRAM_WEBHOOK_TOKEN
+
         url = SETWEBHOOK_TMPL % settings.TELEGRAM_TOKEN
         r = curl.post(url, json=form)
 

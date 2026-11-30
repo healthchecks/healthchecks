@@ -7,7 +7,12 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core import signing
-from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest
+from django.http import (
+    HttpRequest,
+    HttpResponse,
+    HttpResponseBadRequest,
+    HttpResponseForbidden,
+)
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.views.decorators.csrf import csrf_exempt
@@ -53,6 +58,11 @@ class TelegramCallback(BaseModel):
 @csrf_exempt
 @require_POST
 def telegram_bot(request: HttpRequest) -> HttpResponse:
+    if settings.TELEGRAM_WEBHOOK_TOKEN:
+        t = request.headers.get("X-Telegram-Bot-Api-Secret-Token")
+        if t != settings.TELEGRAM_WEBHOOK_TOKEN:
+            return HttpResponseForbidden()
+
     try:
         doc = TelegramCallback.load(request.body)
     except ValidationError:

@@ -472,8 +472,10 @@ please do not use the Healthchecks.io logo as your bot's user picture, use
 your own logo.
 * After creating the bot you will have the bot's name and token. Put them
 in `TELEGRAM_BOT_NAME` and `TELEGRAM_TOKEN` environment variables.
+* Set the `TELEGRAM_WEBHOOK_TOKEN` environment variable to a secret value (1-256
+  characters, characters `A-Z`, `a-z`, `0-9`, `_` and `-` only).
 * Run `settelegramwebhook` management command. This command tells Telegram
-where to forward channel messages by invoking Telegram's
+where to forward channel messages and what secret token to use by invoking Telegram's
 [setWebhook](https://core.telegram.org/bots/api#setwebhook) API call:
 
     ```sh

@@ -91,6 +91,8 @@ from environment variables. Below is a list of environment variables it reads an
 <li><a href="#TELEGRAM_BOT_NAME">TELEGRAM_BOT_NAME</a></li>
 <li><a href="#TELEGRAM_TOKEN">TELEGRAM_TOKEN</a></li>
 <li><a href="#TELEGRAM_TOKEN_FILE">TELEGRAM_TOKEN_FILE</a></li>
+<li><a href="#TELEGRAM_WEBHOOK_TOKEN">TELEGRAM_WEBHOOK_TOKEN</a></li>
+<li><a href="#TELEGRAM_WEBHOOK_TOKEN_FILE">TELEGRAM_WEBHOOK_TOKEN_FILE</a></li>
 <li><a href="#TRELLO_APP_KEY">TRELLO_APP_KEY</a></li>
 <li><a href="#TRELLO_APP_KEY_FILE">TRELLO_APP_KEY_FILE</a></li>
 <li><a href="#TWILIO_ACCOUNT">TWILIO_ACCOUNT</a></li>
@@ -1125,8 +1127,10 @@ To set up the Telegram integration:
 description, user picture, and add a "/start" command.
 * After creating the bot you will have the bot's name and token. Put them
 in `TELEGRAM_BOT_NAME` and `TELEGRAM_TOKEN` environment variables.
+* Set the `TELEGRAM_WEBHOOK_TOKEN` environment variable to a secret value (1-256
+  characters, characters `A-Z`, `a-z`, `0-9`, `_` and `-` only).
 * Run the `settelegramwebhook` management command. This command tells Telegram
-where to forward channel messages by invoking Telegram's
+where to forward channel messages and what secret token to use by invoking Telegram's
 [setWebhook](https://core.telegram.org/bots/api#setwebhook) API call:
 
 ```bash
@@ -1141,7 +1145,8 @@ scheme.
 
 Default: `None`
 
-The Telegram bot user's authentication token, required by the Telegram integration.
+The Telegram bot user's authentication token, used for sending Telegram messages,
+required by the Telegram integration.
 
 ## `TELEGRAM_TOKEN_FILE` {: #TELEGRAM_TOKEN_FILE }
 
@@ -1150,6 +1155,36 @@ Default: `None`
 If set, must contain a filesystem path pointing to a readable file. Healthchecks will
 read the contents of the file into the [TELEGRAM_TOKEN](#TELEGRAM_TOKEN) setting.
 If `TELEGRAM_TOKEN` and `TELEGRAM_TOKEN_FILE` are both set, `TELEGRAM_TOKEN_FILE` takes
+precedence.
+
+## `TELEGRAM_WEBHOOK_TOKEN` {: #TELEGRAM_WEBHOOK_TOKEN }
+
+Default: `None`
+
+A secret token for authenticating Telegram bot webhook calls. If set, the webhook
+listener will check the `X-Telegram-Bot-Api-Secret-Token` request header and reject
+requests where the header value does not match. If not set, the webhook listener
+accepts all requests, and an attacker can  trick the Healthchecks instance into sending
+invite messages to arbitrary Telegram channels and users.
+
+If set, the `TELEGRAM_WEBHOOK_TOKEN` value must be 1-256 characters long, and consist
+of characters `A-Z`, `a-z`, `0-9`, `_` and `-` only.
+
+When you change the `TELEGRAM_WEBHOOK_TOKEN` value, you must also communicate the
+change to Telegram by running:
+
+```bash
+$ ./manage.py settelegramwebhook
+```
+
+## `TELEGRAM_WEBHOOK_TOKEN_FILE` {: #TELEGRAM_WEBHOOK_TOKEN_FILE }
+
+Default: `None`
+
+If set, must contain a filesystem path pointing to a readable file. Healthchecks will
+read the contents of the file into the
+[TELEGRAM_WEBHOOK_TOKEN](#TELEGRAM_WEBHOOK_TOKEN) setting. If `TELEGRAM_WEBHOOK_TOKEN`
+and `TELEGRAM_WEBHOOK_TOKEN_FILE` are both set, `TELEGRAM_WEBHOOK_TOKEN_FILE` takes
 precedence.
 
 ## `TRELLO_APP_KEY` {: #TRELLO_APP_KEY }

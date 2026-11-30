@@ -424,6 +424,7 @@ SPIKE_ENABLED = envbool("SPIKE_ENABLED", "True")
 # Telegram integration -- override in local_settings.py
 TELEGRAM_BOT_NAME = os.getenv("TELEGRAM_BOT_NAME", "ExampleBot")
 TELEGRAM_TOKEN = envsecret("TELEGRAM_TOKEN")
+TELEGRAM_WEBHOOK_TOKEN = envsecret("TELEGRAM_WEBHOOK_TOKEN")
 
 # SMS and WhatsApp (Twilio) integration
 TWILIO_ACCOUNT = os.getenv("TWILIO_ACCOUNT")
