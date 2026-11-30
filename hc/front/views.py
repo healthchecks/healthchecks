@@ -1393,6 +1393,10 @@ def edit_channel(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
         from hc.integrations.shell.views import shell_form
 
         return shell_form(request, channel)
+    elif channel.kind == "apprise":
+        from hc.integrations.apprise.views import apprise_form
+
+        return apprise_form(request, channel)
 
     return HttpResponseBadRequest()
 

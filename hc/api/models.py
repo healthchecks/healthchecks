@@ -1053,6 +1053,7 @@ class Channel(models.Model):
 
     def is_editable(self) -> bool:
         return self.kind in (
+            "apprise",
             "email",
             "gotify",
             "group",
