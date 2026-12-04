@@ -3,7 +3,7 @@ from os import getenv
 forwarded_allow_ips = "*"
 secure_scheme_headers = {"X-FORWARDED-PROTO": "https"}
 # Disable control socket, will not be using it
-control_socket = ""
+control_socket_disable = True
 
 # If $GUNICORN_WORKERS is set, use that.
 # Next, if $UWSGI_PROCESSES is set, use that (for backwards compatibility).
@@ -17,4 +17,3 @@ bind = f"[::]:{_port}" if getenv("LISTEN_IPV6") else f":{_port}"
 # nor UWSGI_DISABLE_LOGGING is set
 if not getenv("GUNICORN_DISABLE_LOGGING") and not getenv("UWSGI_DISABLE_LOGGING"):
     accesslog = "-"
-
