@@ -1,7 +1,6 @@
 # SITE_ROOT = "https://my-monitoring-project.com"
 # PING_ENDPOINT = "https://my-monitoring-project.com/ping/"
 # SITE_NAME = "My Monitoring Project"
-# DEFAULT_FROM_EMAIL = "noreply@my-monitoring-project.com"
 
 # Uncomment to use Postgres:
 # DATABASES = {
@@ -26,9 +25,17 @@
 # }
 
 # Email
-# EMAIL_HOST = "your-smtp-server-here.com"
-# EMAIL_PORT = 587
-# EMAIL_HOST_USER = "username"
-# EMAIL_HOST_PASSWORD = "password"
-# EMAIL_USE_TLS = True
-# EMAIL_USE_SSL = False
+# DEFAULT_FROM_EMAIL = "noreply@my-monitoring-project.com"
+# MAILERS = {
+#     "default": {
+#         "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+#         "OPTIONS": {
+#             "host": "your-smtp-server-here.com",
+#             "username": "username",
+#             "password": "password",
+#             "port": 587,
+#             "use_tls": True,
+#             "use_ssl": False,
+#         },
+#     },
+# }
