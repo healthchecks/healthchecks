@@ -1360,6 +1360,7 @@ class FlipDict(TypedDict):
 
 
 class Flip(models.Model):
+    id = models.BigAutoField(primary_key=True)
     owner = models.ForeignKey(Check, models.CASCADE)
     created = models.DateTimeField()
     processed = models.DateTimeField(null=True, blank=True)
