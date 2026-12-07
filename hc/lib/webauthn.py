@@ -43,9 +43,10 @@ class CreateHelper:
         )
         return dict(options), state
 
-    def verify(self, state: Any, response_json: str) -> bytes | None:
+    def verify(self, state: Any, response_json: str) -> bytes:
         doc = json.loads(response_json)
         auth_data = self.server.register_complete(state, doc)
+        assert auth_data.credential_data
         return auth_data.credential_data
 
 

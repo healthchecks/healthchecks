@@ -370,6 +370,7 @@ def _update(check: Check, spec: Spec, v: int) -> None:
 
     kind = spec.kind()
     if kind == "simple":
+        assert spec.timeout
         check.kind = "simple"
         check.timeout = spec.timeout
         update_fields.update(("kind", "timeout"))
