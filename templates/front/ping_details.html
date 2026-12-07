@@ -9,9 +9,9 @@
         {% elif ping.exitstatus == 0 %}
         <span class="text-success">(exit status 0)</span>
         {% elif ping.kind == "fail" %}
-        <span class="text-danger">(received via the <code>/fail</code> endpoint)</span>
+        <span class="text-danger">(failure)</span>
         {% elif ping.kind == "start" %}
-        <span class="text-success">(received via the <code>/start</code> endpoint)</span>
+        <span class="text-success">(start)</span>
         {% elif ping.kind == "log" %}
         <span class="text-muted">(received via the <code>/log</code> endpoint)</span>
         {% endif %}

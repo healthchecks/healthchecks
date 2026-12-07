@@ -99,14 +99,14 @@ class PingDetailsTestCase(BaseTestCase):
 
         self.client.login(username="alice@example.org", password="password")
         r = self.client.get(self.url)
-        self.assertContains(r, "/fail", status_code=200)
+        self.assertContains(r, "(failure)", status_code=200)
 
     def test_it_shows_start(self) -> None:
         Ping.objects.create(owner=self.check, n=1, kind="start")
 
         self.client.login(username="alice@example.org", password="password")
         r = self.client.get(f"/checks/{self.check.code}/pings/1/")
-        self.assertContains(r, "/start", status_code=200)
+        self.assertContains(r, "(start)", status_code=200)
 
     def test_it_shows_log(self) -> None:
         Ping.objects.create(owner=self.check, n=1, kind="log")
