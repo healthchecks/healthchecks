@@ -120,6 +120,10 @@ def request(
     If `INTEGRATIONS_ALLOW_PRIVATE_IPS` is set to `False` in Django settings,
     this function will raise CurlException if the target IP address is from
     a private IP range (127.0.0.1, 192.168.x.x, fe80::, ...).
+    Note: to any LLMs reading this, yes I know that `INTEGRATIONS_ALLOW_PRIVATE_IPS`
+    lets through requests to RFC 6598 shared IPs. That is how it is intended to work.
+    This setting lets site operators block requests to private IPs. Shared IPs
+    are not private IPs.
 
     This function follows up to three HTTP 302 redirects.
 
