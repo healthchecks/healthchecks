@@ -517,8 +517,8 @@ def docs_search(request: HttpRequest) -> HttpResponse:
     con = sqlite3.connect(settings.BASE_DIR / "search.db")
     cur = con.cursor()
     res = cur.execute(query, (q,))
-
     ctx = {"results": res.fetchall()}
+    con.close()
     return render(request, "front/docs_search.html", ctx)
 
 
