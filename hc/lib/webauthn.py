@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from secrets import token_bytes
 from typing import Any
 
-from fido2.server import Fido2Server
+from fido2.server import Fido2Server, reject_cross_origin
 from fido2.webauthn import (
     AttestedCredentialData,
     PublicKeyCredentialRpEntity,
@@ -17,7 +17,7 @@ from fido2.webauthn import (
 class CreateHelper:
     def __init__(self, rp_id: str, credentials: Iterable[bytes]):
         rp = PublicKeyCredentialRpEntity(id=rp_id, name="healthchecks")
-        self.server = Fido2Server(rp)
+        self.server = Fido2Server(rp, verify_top_origin=reject_cross_origin)
         self.credentials = [AttestedCredentialData(blob) for blob in credentials]
 
     def prepare(self, email: str) -> tuple[dict[str, Any], Any]:
@@ -38,7 +38,7 @@ class CreateHelper:
         )
         options, state = self.server.register_begin(
             user,
-            self.credentials,
+            credentials=self.credentials,
             user_verification=UserVerificationRequirement.DISCOURAGED,
         )
         return dict(options), state
@@ -53,7 +53,7 @@ class CreateHelper:
 class GetHelper:
     def __init__(self, rp_id: str, credentials: Iterable[bytes]):
         rp = PublicKeyCredentialRpEntity(id=rp_id, name="healthchecks")
-        self.server = Fido2Server(rp)
+        self.server = Fido2Server(rp, verify_top_origin=reject_cross_origin)
         self.credentials = [AttestedCredentialData(blob) for blob in credentials]
 
     def prepare(self) -> tuple[dict[str, Any], Any]:
