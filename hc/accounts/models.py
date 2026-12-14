@@ -113,6 +113,20 @@ class Profile(models.Model):
     totp_created = models.DateTimeField(null=True, blank=True)
     totp_last_timecode = models.IntegerField(null=True)
 
+    class Meta:
+        indexes = (
+            models.Index(
+                fields=["next_report_date"],
+                name="next_report_date_idx",
+                condition=~models.Q(reports="off"),
+            ),
+            models.Index(
+                fields=["next_nag_date"],
+                name="next_nag_date_idx",
+                condition=~models.Q(nag_period=td()),
+            ),
+        )
+
     objects = ProfileManager()
 
     def __str__(self) -> str:

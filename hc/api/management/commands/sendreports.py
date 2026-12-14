@@ -37,6 +37,7 @@ class Command(BaseCommand):
 
         q = Profile.objects.filter(report_due | report_not_scheduled)
         q = q.exclude(reports="off")
+        q = q.order_by("next_report_date")
         profile = q.first()
 
         if profile is None:
@@ -70,6 +71,7 @@ class Command(BaseCommand):
         now_value = now()
         q = Profile.objects.filter(next_nag_date__lt=now_value)
         q = q.exclude(nag_period=NO_NAG)
+        q = q.order_by("next_nag_date")
         profile = q.first()
 
         if profile is None:
