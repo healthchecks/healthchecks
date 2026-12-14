@@ -35,10 +35,10 @@ class Command(BaseCommand):
         report_due = Q(next_report_date__lt=now())
         report_not_scheduled = Q(next_report_date__isnull=True)
 
-        q = Profile.objects.filter(report_due | report_not_scheduled)
-        q = q.exclude(reports="off")
-        q = q.order_by("next_report_date")
-        profile = q.first()
+        q = Profile.objects.exclude(reports="off").order_by("next_report_date")
+        profile = q.filter(report_due).first()
+        if profile is None:
+            profile = q.filter(report_not_scheduled).first()
 
         if profile is None:
             # No matching profiles found – nothing to do right now.
