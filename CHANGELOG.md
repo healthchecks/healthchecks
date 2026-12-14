@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## v5.1-dev - Unreleased
+## v5.1 - 2026-12-14
 
 ### Improvements
 - Update the Telegram bot to optionally use X-Telegram-Bot-Api-Secret-Token
