@@ -36,36 +36,24 @@ class Pushover(HttpTransport):
         raise TransportError(message, permanent=permanent)
 
     def is_noop(self, status: str) -> bool:
-        pieces = self.channel.value.split("|")
-        _, prio = pieces[0], pieces[1]
-
-        # The third element, if present, is the priority for "up" events
-        if status == "up" and len(pieces) == 3:
-            prio = pieces[2]
-
-        return int(prio) == -3
+        prio = self.channel.po.prio_up if status == "up" else self.channel.po.prio
+        return prio == -3
 
     def notify(self, flip: Flip, notification: Notification) -> None:
         if not settings.PUSHOVER_API_TOKEN:
             raise TransportError("Pushover notifications are not enabled.")
 
-        pieces = self.channel.value.split("|")
-        user_key, down_prio = pieces[0], pieces[1]
-
-        # The third element, if present, is the priority for "up" events
-        up_prio = down_prio
-        if len(pieces) == 3:
-            up_prio = pieces[2]
+        po_conf = self.channel.po
 
         from hc.api.models import TokenBucket
 
-        if not TokenBucket.authorize_pushover(user_key):
+        if not TokenBucket.authorize_pushover(po_conf.key):
             raise TransportError("Rate limit exceeded")
 
         check = flip.owner
         # If down events have the emergency priority,
         # send a cancel call first
-        if flip.new_status == "up" and down_prio == "2":
+        if flip.new_status == "up" and po_conf.prio == 2:
             url = self.CANCEL_TMPL % check.unique_key
             cancel_payload = {"token": settings.PUSHOVER_API_TOKEN}
             self.post(url, data=cancel_payload)
@@ -79,11 +67,11 @@ class Pushover(HttpTransport):
         }
         text = self.tmpl("pushover_message.html", **ctx)
         title = self.tmpl("pushover_title.html", **ctx)
-        prio = up_prio if flip.new_status == "up" else down_prio
+        prio = po_conf.prio_up if flip.new_status == "up" else po_conf.prio
 
         payload = {
             "token": settings.PUSHOVER_API_TOKEN,
-            "user": user_key,
+            "user": po_conf.key,
             "message": text,
             "title": title,
             "html": 1,
@@ -94,7 +82,7 @@ class Pushover(HttpTransport):
         }
 
         # Emergency notification
-        if prio == "2":
+        if prio == 2:
             payload["retry"] = settings.PUSHOVER_EMERGENCY_RETRY_DELAY
             payload["expire"] = settings.PUSHOVER_EMERGENCY_EXPIRATION
 
