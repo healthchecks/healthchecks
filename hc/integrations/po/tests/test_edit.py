@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+from django.test.utils import override_settings
+
 from hc.api.models import Channel, Check
 from hc.test import BaseTestCase
 
 
+@override_settings(
+    PUSHOVER_API_TOKEN="token", PUSHOVER_SUBSCRIPTION_URL="http://example.org"
+)
 class EditPoTestCase(BaseTestCase):
     def setUp(self) -> None:
         super().setUp()
