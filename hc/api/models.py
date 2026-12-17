@@ -921,6 +921,19 @@ class PhoneConf(BaseModel):
     notify_down: bool | None = Field(None, alias="down")
 
 
+class PoConf(BaseModel):
+    key: str
+    prio: int
+    prio_up: int
+
+    @classmethod
+    def load(cls, data: Any) -> PoConf:
+        parts = data.split("|")
+        return cls.model_validate(
+            {"key": parts[0], "prio": parts[1], "prio_up": parts[2]}
+        )
+
+
 class EmailConf(BaseModel):
     value: str
     notify_up: bool = Field(alias="up")
@@ -1058,6 +1071,7 @@ class Channel(models.Model):
             "gotify",
             "group",
             "ntfy",
+            "po",
             "shell",
             "signal",
             "sms",
@@ -1297,6 +1311,11 @@ class Channel(models.Model):
     def phone(self) -> PhoneConf:
         assert self.kind in ("call", "sms", "whatsapp", "signal")
         return PhoneConf.model_validate_json(self.value)
+
+    @property
+    def po(self) -> PoConf:
+        assert self.kind == "po"
+        return PoConf.load(self.value)
 
     @property
     def trello(self) -> TrelloConf:

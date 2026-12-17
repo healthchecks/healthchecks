@@ -32,20 +32,45 @@ def pushover_help(request: HttpRequest) -> HttpResponse:
 
 @require_setting("PUSHOVER_API_TOKEN")
 @login_required
+def po_form(request: AuthenticatedHttpRequest, channel: Channel) -> HttpResponse:
+    if request.method == "POST":
+        form = forms.PushoverForm(request.POST)
+        if form.is_valid():
+            channel.value = form.get_value(channel.po.key)
+            channel.save()
+            return redirect("hc-channels", channel.project.code)
+    else:
+        form = forms.PushoverForm(channel.po.model_dump())
+
+    ctx = {
+        "page": "channels",
+        "project": channel.project,
+        "form": form,
+        "po_retry_delay": td(seconds=settings.PUSHOVER_EMERGENCY_RETRY_DELAY),
+        "po_expiration": td(seconds=settings.PUSHOVER_EMERGENCY_EXPIRATION),
+    }
+    return render(request, "pushover_form.html", ctx)
+
+
+@require_setting("PUSHOVER_API_TOKEN")
+@login_required
 def add(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
     project = _get_rw_project_for_user(request, code)
 
     if request.method == "POST":
-        state = token_urlsafe().lower()
+        form = forms.PushoverForm(request.POST)
+        if not form.is_valid():
+            return HttpResponseBadRequest()
 
+        state = token_urlsafe().lower()
         failure_url = absolute_reverse("hc-channels", args=[project.code])
         success_url = absolute_reverse(
             "hc-add-pushover",
             args=[project.code],
             query={
                 "state": state,
-                "prio": request.POST.get("po_priority", "0"),
-                "prio_up": request.POST.get("po_priority_up", "0"),
+                "prio": form.cleaned_data["prio"],
+                "prio_up": form.cleaned_data["prio_up"],
             },
         )
         assert settings.PUSHOVER_SUBSCRIPTION_URL
@@ -72,12 +97,12 @@ def add(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
             Channel.objects.filter(project=project, kind="po").delete()
             return redirect("hc-channels", project.code)
 
-        form = forms.AddPushoverForm(request.GET)
+        form = forms.PushoverForm(request.GET)
         if not form.is_valid():
             return HttpResponseBadRequest()
 
         channel = Channel(project=project, kind="po")
-        channel.value = form.get_value()
+        channel.value = form.get_value(request.GET["pushover_user_key"])
         channel.save()
         channel.assign_all_checks()
 
@@ -85,10 +110,13 @@ def add(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
         return redirect("hc-channels", project.code)
 
     # Show Integration Settings form
+    form = forms.PushoverForm()
     ctx = {
         "page": "channels",
         "project": project,
+        "form": form,
         "po_retry_delay": td(seconds=settings.PUSHOVER_EMERGENCY_RETRY_DELAY),
         "po_expiration": td(seconds=settings.PUSHOVER_EMERGENCY_EXPIRATION),
+        "adding": True,
     }
-    return render(request, "add_pushover.html", ctx)
+    return render(request, "pushover_form.html", ctx)

@@ -24,23 +24,23 @@
         <div class="form-group">
             <label class="col-sm-3 control-label">Priority for "down" events</label>
             <div class="col-sm-8">
-                <select name="po_priority" class="form-control">
-                    <option value="-3">
+                <select name="prio" class="form-control">
+                    <option value="-3" {% if form.prio.value == -3 %}selected{% endif %}>
                         Disabled: Does not notify about Down events.
                     </option>
-                    <option value="-2">
+                    <option value="-2" {% if form.prio.value == -2 %}selected{% endif %}>
                         Lowest Priority: Generates no notification on your device.
                     </option>
-                    <option value="-1">
+                    <option value="-1" {% if form.prio.value == -1 %}selected{% endif %}>
                         Low Priority: Sends a quiet notification.
                     </option>
-                    <option value="0" selected="selected">
+                    <option value="0" {% if form.prio.value == 0 %}selected{% endif %}>
                         Normal Priority:
                     </option>
-                    <option value="1">
+                    <option value="1" {% if form.prio.value == 1 %}selected{% endif %}>
                         High Priority: Bypasses user's quiet hours.
                     </option>
-                    <option value="2">
+                    <option value="2" {% if form.prio.value == 2 %}selected{% endif %}>
                         Emergency Priority: Repeated every {{po_retry_delay|hc_duration }} for at most {{ po_expiration|hc_duration }} until you acknowledge them.
                     </option>
                 </select>
@@ -50,23 +50,23 @@
         <div class="form-group">
             <label class="col-sm-3 control-label">Priority for "up" events</label>
             <div class="col-sm-8">
-                <select name="po_priority_up" class="form-control">
-                    <option value="-3">
+                <select name="prio_up" class="form-control">
+                    <option value="-3" {% if form.prio_up.value == -3 %}selected{% endif %}>
                         Disabled: Does not notify about Up events.
                     </option>
-                    <option value="-2">
+                    <option value="-2" {% if form.prio_up.value == -2 %}selected{% endif %}>
                         Lowest priority: Generates no notification on your device.
                     </option>
-                    <option value="-1">
+                    <option value="-1" {% if form.prio_up.value == -1 %}selected{% endif %}>
                         Low priority: Sends a quiet notification.
                     </option>
-                    <option value="0" selected="selected">
+                    <option value="0" {% if form.prio_up.value == 0 %}selected{% endif %}>
                         Normal priority:
                     </option>
-                    <option value="1">
+                    <option value="1" {% if form.prio_up.value == 1 %}selected{% endif %}>
                         High priority: Bypasses user's quiet hours.
                     </option>
-                    <option value="2">
+                    <option value="2" {% if form.prio_up.value == 2 %}selected="selected"{% endif %}>
                         Emergency priority: Repeated every {{po_retry_delay|hc_duration }} for at most {{ po_expiration|hc_duration }} until you acknowledge them.
                     </option>
                 </select>
@@ -75,10 +75,14 @@
 
         <div class="form-group">
             <div class="col-sm-offset-3 col-sm-8">
+                {% if adding %}
                 <button type="submit" class="btn btn-default">
                     <img class="ai-icon" src="{% static 'img/po.png' %}" alt="Pushover" />
                     Subscribe with Pushover
                 </button>
+                {% else %}
+                <button type="submit" class="btn btn-primary">Save Integration</button>
+                {% endif %}
             </div>
         </div>
     </form>

@@ -22,6 +22,10 @@ class AddPushoverTestCase(BaseTestCase):
         r = self.client.get(self.url)
         self.assertEqual(r.status_code, 404)
 
+    def test_it_requires_authenticated_user(self) -> None:
+        r = self.client.get(self.url)
+        self.assertRedirects(r, "/accounts/login/?next=" + self.url)
+
     def test_it_shows_form(self) -> None:
         self.client.login(username="alice@example.org", password="password")
         r = self.client.get(self.url)
@@ -29,7 +33,7 @@ class AddPushoverTestCase(BaseTestCase):
 
     def test_post_redirects(self) -> None:
         self.client.login(username="alice@example.org", password="password")
-        payload = {"po_priority": 2, "po_priority_up": 0}
+        payload = {"prio": 2, "prio_up": 0}
         r = self.client.post(self.url, payload)
         self.assertEqual(r.status_code, 302)
 
@@ -41,9 +45,11 @@ class AddPushoverTestCase(BaseTestCase):
         self.assertEqual(sparams["prio"][0], "2")
         self.assertEqual(sparams["prio_up"][0], "0")
 
-    def test_it_requires_authenticated_user(self) -> None:
-        r = self.client.get(self.url)
-        self.assertRedirects(r, "/accounts/login/?next=" + self.url)
+    def test_post_validates_prio_before_redirect(self) -> None:
+        self.client.login(username="alice@example.org", password="password")
+        payload = {"prio": 10, "prio_up": 0}
+        r = self.client.post(self.url, payload)
+        self.assertEqual(r.status_code, 400)
 
     def test_it_adds_channel(self) -> None:
         self.client.login(username="alice@example.org", password="password")
@@ -82,7 +88,7 @@ class AddPushoverTestCase(BaseTestCase):
         session["pushover"] = "foo"
         session.save()
 
-        params = "?pushover_user_key=a&state=foo&prio=abc"
+        params = "?pushover_user_key=a&state=foo&prio=abc&prio_up=0"
         r = self.client.get(self.url + params)
         self.assertEqual(r.status_code, 400)
 
@@ -93,9 +99,15 @@ class AddPushoverTestCase(BaseTestCase):
         session["pushover"] = "foo"
         session.save()
 
-        params = "?pushover_user_key=a&state=foo&prio_up=abc"
+        params = "?pushover_user_key=a&state=foo&prio=0&prio_up=abc"
         r = self.client.get(self.url + params)
         self.assertEqual(r.status_code, 400)
+
+    def test_it_requires_state_in_session(self) -> None:
+        self.client.login(username="alice@example.org", password="password")
+        params = "?pushover_user_key=a&state=test-state&prio=0&prio_up=0"
+        r = self.client.get(self.url + params)
+        self.assertEqual(r.status_code, 403)
 
     def test_it_validates_state(self) -> None:
         self.client.login(username="alice@example.org", password="password")
@@ -104,7 +116,7 @@ class AddPushoverTestCase(BaseTestCase):
         session["pushover"] = "foo"
         session.save()
 
-        params = "?pushover_user_key=a&state=INVALID&prio=0"
+        params = "?pushover_user_key=a&state=INVALID&prio=0&prio_up=0"
         r = self.client.get(self.url + params)
         self.assertEqual(r.status_code, 403)
 
@@ -115,3 +127,18 @@ class AddPushoverTestCase(BaseTestCase):
         self.client.login(username="bob@example.org", password="password")
         r = self.client.get(self.url)
         self.assertEqual(r.status_code, 403)
+
+    def test_it_unsubscribes(self) -> None:
+        Channel.objects.create(project=self.project, kind="po", value="a|0|0")
+        self.client.login(username="alice@example.org", password="password")
+
+        session = self.client.session
+        session["pushover"] = "foo"
+        session.save()
+
+        params = "?pushover_user_key=a&state=foo&pushover_unsubscribed=1"
+        r = self.client.get(self.url + params, follow=True)
+        self.assertRedirects(r, self.channels_url)
+
+        # Make sure the existing channel was removed
+        self.assertFalse(Channel.objects.exists())

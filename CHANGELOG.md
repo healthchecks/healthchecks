@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## v5.2-dev - Unreleased
+
+### Improvements
+- Add ability to edit existing Pushover integrations
+
 ## v5.1 - 2026-12-14
 
 ### Improvements
