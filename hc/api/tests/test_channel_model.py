@@ -47,3 +47,15 @@ class ChannelModelTestCase(BaseTestCase):
         c.value = json.dumps({"key": "abc", "region": "eu"})
         self.assertEqual(c.opsgenie.key, "abc")
         self.assertEqual(c.opsgenie.region, "eu")
+
+    def test_it_parses_po_priority(self) -> None:
+        c = Channel(kind="po", value="test-key|1|2")
+        self.assertEqual(c.po.key, "test-key")
+        self.assertEqual(c.po.prio, 1)
+        self.assertEqual(c.po.prio_up, 2)
+
+    def test_it_parses_po_without_up_priority(self) -> None:
+        c = Channel(kind="po", value="test-key|1")
+        self.assertEqual(c.po.key, "test-key")
+        self.assertEqual(c.po.prio, 1)
+        self.assertEqual(c.po.prio_up, 1)

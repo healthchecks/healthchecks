@@ -929,6 +929,14 @@ class PoConf(BaseModel):
     @classmethod
     def load(cls, data: Any) -> PoConf:
         parts = data.split("|")
+        if len(parts) == 2:
+            # Before v1.4.0 the Pushover integration did not support
+            # different priorities for "down" and "up" events. Both types
+            # of events used the same priority.
+            return cls.model_validate(
+                {"key": parts[0], "prio": parts[1], "prio_up": parts[1]}
+            )
+
         return cls.model_validate(
             {"key": parts[0], "prio": parts[1], "prio_up": parts[2]}
         )
