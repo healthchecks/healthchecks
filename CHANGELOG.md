@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 ### Improvements
 - Add ability to edit existing Pushover integrations
 
+### Bug Fixes
+- Fix the rate limiting of logins where the email address contains multiple "@" symbols
+
 ## v5.1 - 2026-12-14
 
 ### Improvements

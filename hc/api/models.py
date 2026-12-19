@@ -1511,7 +1511,7 @@ class TokenBucket(models.Model):
     @staticmethod
     def authorize_login_email(email: str) -> bool:
         # remove dots and alias:
-        mailbox, domain = email.split("@")
+        mailbox, domain = email.rsplit("@", maxsplit=1)
         mailbox = mailbox.replace(".", "")
         mailbox = mailbox.split("+")[0]
         email = mailbox + "@" + domain

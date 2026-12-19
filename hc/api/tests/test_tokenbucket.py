@@ -48,6 +48,10 @@ class TokenBucketTestCase(BaseTestCase):
 
         self.assertEqual(TokenBucket.objects.count(), 1)
 
+    def test_it_handles_email_with_at_symbol_in_local_part(self) -> None:
+        TokenBucket.authorize_login_email('"alice@home"@example.org')
+        self.assertEqual(TokenBucket.objects.count(), 1)
+
     def test_s3_get_object_healthy_works(self) -> None:
         obj = TokenBucket(value="s3_get_object_error")
         obj.tokens = 0.34  # above 1/3
