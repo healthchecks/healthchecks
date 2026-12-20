@@ -115,6 +115,16 @@ class NotifyEmailTestCase(BaseTestCase):
         # Check's code must not be in the plain text or html
         self.assertEmailNotContains(str(self.check.code))
 
+    def test_it_handles_newline_in_check_name(self) -> None:
+        self.check.name = "foo\nbar"
+        self.check.save()
+        self.channel.notify(self.flip)
+
+        self.assertEqual(len(mail.outbox), 1)
+
+        email = mail.outbox[0]
+        self.assertEqual(email.subject, "DOWN | foo bar")
+
     def test_it_reports_down_duration(self) -> None:
         self.flip.save()
 

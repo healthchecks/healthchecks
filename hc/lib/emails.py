@@ -42,6 +42,9 @@ def make_message(
     headers: dict[str, str] | None = None,
 ) -> Message:
     subject = render(f"emails/{name}-subject.html", ctx).strip()
+    # line breaks and carriage returns are not allowed in subject,
+    # replace with spaces
+    subject = subject.translate({10: " ", 13: " "})
     # xa0 is a non-breaking space, in text emails we want regular spaces
     body = render(f"emails/{name}-body-text.html", ctx).replace("\xa0", " ")
     html = render(f"emails/{name}-body-html.html", ctx)
