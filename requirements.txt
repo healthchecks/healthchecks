@@ -6,7 +6,7 @@ fido2==2.3.0
 minismtpd==0.5
 oncalendar==1.2
 psycopg==3.3.10
-pycurl==7.49.0
+pycurl==7.49.1
 pydantic==2.14.4
 PyJWT[crypto]==2.15.1
 pyotp==2.12.5
