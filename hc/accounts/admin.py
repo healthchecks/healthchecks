@@ -89,7 +89,6 @@ class ProfileAdmin(ModelAdmin[Profile]):
         "projects",
         "date_joined",
         "last_active",
-        "over_limit",
         "deletion",
         "sms",
         "reports",
