@@ -172,6 +172,7 @@ CUSTOM_ERRORS = {
     "tz_syntax": "%s is not a valid timezone",
     "time_delta_type": "%s is not a number",
     "nul": "null characters in %s are not allowed",
+    "string_unicode": "%s is not valid unicode",
 }
 
 

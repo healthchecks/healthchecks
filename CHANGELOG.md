@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 ### Bug Fixes
 - Fix the rate limiting of logins where the email address contains multiple "@" symbols
 - Fix hc.lib.emails to replace line breaks and carriage returns in email subject
+- Fix API to handle invalid unicode in request body
 
 ## v5.1 - 2026-12-14
 
