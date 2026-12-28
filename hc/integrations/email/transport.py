@@ -28,6 +28,9 @@ def _rewrap(m: EmailMessage) -> None:
         assert isinstance(parts, list)
         # use list() here so we don't mutate the same list we're iterating
         for part in list(parts):
+            if not isinstance(part, EmailMessage):
+                continue
+
             if part.get_content_type() == "message/rfc822":
                 parts.remove(part)
             else:

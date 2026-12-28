@@ -19,7 +19,7 @@ from hc.lib.tz import all_timezones
 class LowercaseEmailField(forms.EmailField):
     def clean(self, value: str) -> str:
         value = super().clean(value)
-        return value.lower()
+        return str(value).lower()
 
 
 class SignupForm(forms.Form):

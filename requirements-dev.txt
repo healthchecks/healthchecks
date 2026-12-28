@@ -1,8 +1,8 @@
 apprise==2.2.0
-django-stubs==6.1.3
+django-stubs==6.1.4
 Markdown==3.10.2
 minio==7.2.20
-mypy==2.4.1
+mypy==2.5.0
 Pygments==2.21.0
 time-machine==3.6.0
 types-Markdown
