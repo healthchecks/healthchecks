@@ -25,15 +25,48 @@ class PruneUsersTestCase(BaseTestCase):
 
         Command(stdout=Mock()).handle()
 
-        self.assertEqual(User.objects.filter(username="charlie").count(), 0)
-        self.assertEqual(Check.objects.count(), 0)
+        self.assertFalse(User.objects.filter(username="charlie").exists())
+        self.assertFalse(Check.objects.exists())
 
-    def test_it_leaves_team_members_alone(self) -> None:
+    def test_it_skips_never_logged_in_users_with_memberships(self) -> None:
         self.bob.date_joined = self.year_ago
-        self.bob.last_login = self.year_ago
         self.bob.save()
 
         Command(stdout=Mock()).handle()
 
         # Bob belongs to a team so should not get removed
-        self.assertEqual(User.objects.filter(username="bob").count(), 1)
+        self.assertTrue(User.objects.filter(username="bob").exists())
+
+    def test_it_removes_user_with_deletion_notice_date(self) -> None:
+        self.alice.last_login = now() - td(days=60)
+        self.alice.save()
+
+        self.profile.deletion_notice_date = now() - td(days=31)
+        self.profile.save()
+
+        Command(stdout=Mock()).handle()
+
+        self.assertFalse(User.objects.filter(username="alice").exists())
+
+    def test_it_skips_user_with_login_since_the_deletion_notice_date(self) -> None:
+        self.alice.last_login = now() - td(days=15)
+        self.alice.save()
+
+        self.profile.deletion_notice_date = now() - td(days=31)
+        self.profile.save()
+
+        Command(stdout=Mock()).handle()
+
+        self.assertTrue(User.objects.filter(username="alice").exists())
+
+    def test_it_skips_user_with_activity_since_the_deletion_notice_date(self) -> None:
+        self.alice.last_login = now() - td(days=60)
+        self.alice.save()
+
+        self.profile.deletion_notice_date = now() - td(days=31)
+        self.profile.last_active_date = now() - td(days=15)
+        self.profile.save()
+
+        Command(stdout=Mock()).handle()
+
+        self.assertTrue(User.objects.filter(username="alice").exists())

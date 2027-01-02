@@ -19,6 +19,8 @@ class Command(BaseCommand):
           to any team.
           Use case: visitor types in their email at the website but
           never follows through with login.
+        - has been sent deletion notice more than 30 days ago,
+          and has not logged in or been active since the deletion notice date.
 
     """
 
@@ -39,6 +41,8 @@ class Command(BaseCommand):
         pq = pq.filter(deletion_notice_date__lt=month_ago)
         # Exclude users who have logged in after receiving deletion notice
         pq = pq.exclude(user__last_login__gt=F("deletion_notice_date"))
+        # Exclude users who have been active after receiving deletion notice
+        pq = pq.exclude(last_active_date__gt=F("deletion_notice_date"))
 
         for profile in pq:
             self.stdout.write(f"Deleting inactive {profile.user.email}")
