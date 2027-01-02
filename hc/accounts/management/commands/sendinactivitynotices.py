@@ -14,6 +14,7 @@ from hc.api.models import Ping
 from hc.lib import emails
 
 YEAR_AGO = now() - td(days=365)
+LAST_PING_THRESHOLD = now() - td(days=180)
 
 
 def has_projects_with_active_members(profile: Profile) -> bool:
@@ -32,7 +33,7 @@ class Command(BaseCommand):
         - deletion notice has not been sent recently
         - last login more than a year ago
         - none of the owned projects has active team members
-        - none of the owned projects has pings in the last year
+        - none of the owned projects has pings in the 180 days
         - is on a free plan
 
     """
@@ -64,9 +65,9 @@ class Command(BaseCommand):
                 continue
 
             pings = Ping.objects.filter(owner__project__owner_id=profile.user_id)
-            pings = pings.filter(created__gt=YEAR_AGO)
+            pings = pings.filter(created__gt=LAST_PING_THRESHOLD)
             if pings.exists():
-                # Don't send deletion notice: this account has pings in the last year
+                # Don't send deletion notice: this account has pings in the last 180 days
                 skipped_has_pings += 1
                 continue
 
